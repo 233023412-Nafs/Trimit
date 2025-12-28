@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trimrit</title>
+
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1">
+</head>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trimrit</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+  <section class="header">
+    <nav>
+      <h2 style="color:white;">Trimrit</h2>
+
+      <div class="nav-links">
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="#shop">Shop</a></li>
+          <li><a href="#about">About</a></li>
+          <li>
+            <a href="/cart/">
+              Cart (<span id="cartCount">{{ cart_count }}</span>)
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="text-box">
+      <h1>Handmade Clay & Home Decor</h1>
+      <p>Unique, aesthetic pieces made with love.</p>
+      <a href="#shop" class="hero-btn">Shop Now</a>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <h1>About Trimrit</h1>
+    <p>Minimal, handmade pottery and decor that makes your space feel warm.</p>
+
+    <div class="row">
+      <div class="about-col">
+        <h3>Handmade</h3>
+        <p>Each product is crafted carefully with attention to detail.</p>
+      </div>
+
+      <div class="about-col">
+        <h3>Quality</h3>
+        <p>Strong materials, clean finish, and premium look.</p>
+      </div>
+
+      <div class="about-col">
+        <h3>Fast Delivery</h3>
+        <p>We pack safely so your product reaches you perfectly.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="shop" id="shop">
+    <h1>Shop Products</h1>
+    <p>Browse our latest items below.</p>
+
+    <div class="product-grid">
+      {% for p in products %}
+        <div class="product-card">
+          {% if p.image %}
+            <img src="{{ p.image.url }}" alt="{{ p.name }}">
+          {% else %}
+            <img src="{% static 'images/placeholder.png' %}" alt="No image">
+          {% endif %}
+
+          <h3>{{ p.name }}</h3>
+          <p class="price">৳ {{ p.price }}</p>
+
+          <div style="margin-top:10px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <a class="cart-btn" href="/product/{{ p.id }}/" style="text-decoration:none; display:inline-block;">
+              View
+            </a>
+
+            <button type="button" class="cart-btn" onclick="addToCart({{ p.id }}, this)">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <h1>Contact</h1>
+    <div class="contact-box">
+      <p><b>Email:</b> support@trimrit.com</p>
+      <p><b>Instagram:</b> @trimrit</p>
+      <p><b>Phone:</b> +880 1XXXXXXXXX</p>
+    </div>
+  </section>
+
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

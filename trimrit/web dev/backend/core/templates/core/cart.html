@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart - Trimrit</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+  <div class="cart-topbar">
+    <a class="cart-back" href="/">← Continue shopping</a>
+    <a class="cart-mini" href="/cart/">
+      Cart (<span id="cartCount">{{ cart_count }}</span>)
+    </a>
+  </div>
+
+  <div class="cart-page">
+    <div class="cart-left">
+      <h1 class="cart-title">Shopping cart</h1>
+
+      {% if items %}
+        <div class="cart-list">
+          {% for it in items %}
+            <div class="cart-item" data-id="{{ it.id }}">
+              <button class="cart-remove" onclick="removeItem({{ it.id }})">×</button>
+
+              <div class="cart-thumb">
+                {% if it.image %}
+                  <img src="{{ it.image }}" alt="{{ it.name }}">
+                {% else %}
+                  <img src="{% static 'images/placeholder.png' %}" alt="No image">
+                {% endif %}
+              </div>
+
+              <div class="cart-info">
+                <div class="cart-name">{{ it.name }}</div>
+                <div class="cart-price">৳ <span class="unit-price">{{ it.price }}</span></div>
+              </div>
+
+              <div class="qty">
+                <button onclick="decQty({{ it.id }})">−</button>
+                <span class="qty-value" id="qty-{{ it.id }}">{{ it.quantity }}</span>
+                <button onclick="incQty({{ it.id }})">+</button>
+              </div>
+
+              <div class="cart-line-total">
+                ৳ <span id="line-{{ it.id }}">{{ it.total }}</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="cart-actions">
+          <button class="outline-btn" onclick="clearCart()">Clear cart</button>
+        </div>
+
+      {% else %}
+        <p>Your cart is empty.</p>
+      {% endif %}
+    </div>
+
+    <div class="cart-right">
+      <div class="totals-card">
+        <h2>Cart totals</h2>
+
+        <div class="rowline">
+          <span>Subtotal</span>
+          <span>৳ <span id="subtotal">{{ subtotal }}</span></span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="ship-title">Shipping</div>
+
+        <label class="ship-opt">
+          <input type="radio" name="ship" value="70" checked onchange="recalcTotals()">
+          Delivery Charge: ৳70.00
+        </label>
+
+        <label class="ship-opt">
+          <input type="radio" name="ship" value="130" onchange="recalcTotals()">
+          Express Delivery (Same day): ৳130.00
+        </label>
+
+        <div class="ship-to">Shipping to <b>Dhaka</b>.</div>
+        <div class="ship-change">Change address</div>
+
+        <div class="divider"></div>
+
+        <div class="rowline total">
+          <span>Total</span>
+          <span>৳ <span id="grandTotal">0</span></span>
+        </div>
+
+        <button class="checkout-btn">PROCEED TO CHECKOUT</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'js/main.js' %}"></script>
+
+  <script>
+    function getShipCost() {
+      const r = document.querySelector('input[name="ship"]:checked');
+      return r ? Number(r.value) : 0;
+    }
+
+    function recalcTotals() {
+      const subtotal = Number(document.getElementById("subtotal").textContent || 0);
+      const shipping = getShipCost();
+      document.getElementById("grandTotal").textContent = (subtotal + shipping).toFixed(2);
+    }
+
+    async function incQty(pid) {
+      const el = document.getElementById(`qty-${pid}`);
+      const qty = Number(el.textContent) + 1;
+      await cartSetQty(pid, qty);
+      location.reload(); // easiest reliable way for now
+    }
+
+    async function decQty(pid) {
+      const el = document.getElementById(`qty-${pid}`);
+      const qty = Number(el.textContent) - 1;
+      await cartSetQty(pid, qty);
+      location.reload();
+    }
+
+    async function removeItem(pid) {
+      await cartRemove(pid);
+      location.reload();
+    }
+
+    async function clearCart() {
+      await fetch("/api/cart/clear/");
+      location.reload();
+    }
+
+    recalcTotals();
+  </script>
+
+</body>
+</html>
